@@ -1,13 +1,1 @@
-const CACHE='my-gym-v37-offline2';
-const ASSETS=["./","./index.html","./workout-v21.html","./manifest.webmanifest","./icon.svg",...Array.from({length:8},(_,i)=>"./media/frames-"+i+".js"),...Array.from({length:5},(_,i)=>"./media/swaps-"+i+".js")];
-const scope=self.registration.scope;
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(new URL(p,scope),{cache:'reload'})));await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('my-gym-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url);
- if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(scope).pathname))return;
- if(e.request.mode==='navigate'){
-   e.respondWith((async()=>{const c=await caches.open(CACHE);const cached=await c.match(e.request,{ignoreSearch:true})||await c.match(new URL('./index.html',scope));if(cached)return cached;return fetch(e.request)})());return;
- }
- e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(e.request,{ignoreSearch:true})||fetch(e.request)})());
-});
+const CACHE='my-gym-v37-20261215';const ASSETS=["./","./index.html","./workout-v21.html","./manifest.webmanifest","./icon.svg","./media/frames-0.js","./media/frames-1.js","./media/frames-2.js","./media/frames-3.js","./media/frames-4.js","./media/frames-5.js","./media/frames-6.js","./media/frames-7.js","./media/swaps-0.js","./media/swaps-1.js","./media/swaps-2.js","./media/swaps-3.js","./media/swaps-4.js"];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('my-gym-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match(new URL('./index.html',self.registration.scope)))));return}e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))})
