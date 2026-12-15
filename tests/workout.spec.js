@@ -224,3 +224,22 @@ test('monthly calendar tracks saved sessions and navigates months',async({page})
  await page.locator('#stats').click();
  await expect(calendar.locator('.logged-day')).toHaveCount(1);
 });
+
+test('collapsed cards retain visible thumbnails and working swap controls',async({page})=>{
+ await page.goto('/');
+ await page.locator('[data-day="0"]').click();
+ const card=page.locator('article.card').first();
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
+ await expect(card.locator('.exercise-thumb')).toBeVisible();
+ await expect(card.locator('[data-swap]')).toBeVisible();
+ const original=await card.locator('h3').first().innerText();
+ await card.locator('[data-swap]').click();
+ await expect(card.locator('h3').first()).not.toHaveText(original);
+ await expect.poll(()=>card.locator('.exercise-thumb').evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
+ await card.locator('[data-swap]').click();
+ await expect(card.locator('h3').first()).toHaveText(original);
+ await card.locator('[data-collapse]').click();
+ await expect(card.locator('.exercise-body')).toBeVisible();
+ await expect(card.locator('[data-swap]')).toBeVisible();
+});
