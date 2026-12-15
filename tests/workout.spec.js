@@ -182,3 +182,30 @@ test('compact mode, next exercise, target prefill and completion summary',async(
  await first.locator('[data-collapse]').click();
  await expect(first.locator('.exercise-body')).toBeHidden();
 });
+
+test('monthly calendar tracks saved sessions and navigates months',async({page})=>{
+ await page.goto('/');
+ await page.locator('#date').fill('2026-12-15');
+ await page.locator('[data-day="0"]').click();
+ const card=page.locator('article.card').first();
+ await card.locator('[data-fill-target]').click();
+ await card.locator('[data-check]').first().click();
+ await page.locator('#save').click();
+ await page.locator('#stats').click();
+ const calendar=page.locator('#calendarContent');
+ await expect(calendar).toContainText('December 2026');
+ const day=calendar.locator('[data-calendar-date="2026-12-15"]');
+ await expect(day).toHaveClass(/logged-day/);
+ await day.click();
+ await expect(calendar.locator('.calendar-detail')).toContainText('Upper A');
+ await expect(calendar.locator('.calendar-detail')).toContainText('1 sets');
+ await calendar.locator('#nextMonth').click();
+ await expect(calendar).toContainText('January 2027');
+ await expect(calendar.locator('.logged-day')).toHaveCount(0);
+ await calendar.locator('#prevMonth').click();
+ await expect(calendar.locator('.logged-day')).toHaveCount(1);
+ await page.reload();
+ await page.locator('#date').fill('2026-12-15');
+ await page.locator('#stats').click();
+ await expect(calendar.locator('.logged-day')).toHaveCount(1);
+});
