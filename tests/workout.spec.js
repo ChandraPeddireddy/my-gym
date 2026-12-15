@@ -88,3 +88,28 @@ test('offline reload retains exercise media',async({page})=>{
     await expect(page.locator('#content')).toContainText('1 saved sessions');
   }finally{if(server.listening)await stop();}
 });
+
+test('workout duration persists, pauses and strength record is saved',async({page})=>{
+ await page.goto('/');
+ await page.locator('[data-day="0"]').click();
+ await page.locator('#durationToggle').click();
+ await expect(page.locator('#durationClock')).not.toHaveText('00:00:00');
+ await page.reload();
+ await page.locator('[data-day="0"]').click();
+ await expect(page.locator('#durationToggle')).toHaveText('Pause timer');
+ await page.locator('#durationToggle').click();
+ const elapsed=await page.locator('#durationClock').innerText();
+ await expect(page.locator('#durationToggle')).toHaveText('Resume timer');
+ await page.locator('#durationToggle').click();
+ const card=page.locator('article.card').first();
+ await card.locator('input[data-k="w"]').first().fill('25');
+ await card.locator('input[data-k="r"]').first().fill('10');
+ await card.locator('[data-check]').first().click();
+ await page.locator('#save').click();
+ await expect(page.locator('#durationToggle')).toHaveText('Resume timer');
+ await page.locator('#hist').click();
+ await expect(page.locator('details.history summary').first()).toContainText(/\d{2}:\d{2}:\d{2}/);
+ await page.locator('#stats').click();
+ await expect(page.locator('#content')).toContainText('Strength records');
+ await expect(page.locator('#content')).toContainText('25 lb × 10');
+});
