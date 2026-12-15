@@ -14,6 +14,7 @@ test('all 25 workout slots support swapping, real image decoding, guides and wei
     const cards=page.locator('article.card');
     for(let i=0;i<await cards.count();i++){
       const card=cards.nth(i),name=await card.locator('h3').first().innerText();
+      await card.locator('[data-collapse]').click();
       for(let pass=0;pass<2;pass++){
         const img=card.locator('.exercise-thumb');
         await img.scrollIntoViewIfNeeded();
@@ -38,6 +39,7 @@ test('save workout, restore history after reload, and record body measurements',
   await page.goto('/');
   await page.locator('[data-day="0"]').click();
   const card=page.locator('article.card').first();
+ await card.locator('[data-collapse]').click();
   await card.locator('[data-use-weight]').click();
   await card.locator('input[data-k="r"]').first().fill('10');
   await card.locator('[data-check]').first().click();
@@ -79,6 +81,7 @@ test('offline reload retains exercise media',async({page})=>{
     await expect(page.locator('article.card').first()).toBeVisible();
     const img=page.locator('.exercise-thumb').first();
     await expect.poll(()=>img.evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
+    await page.locator('[data-collapse]').first().click();
     await page.locator('[data-swap]').first().click();
     await expect.poll(()=>img.evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
     await page.locator('[data-use-weight]').first().click();
@@ -104,6 +107,7 @@ test('workout duration persists, pauses and strength record is saved',async({pag
  await expect(page.locator('#durationToggle')).toHaveText('Resume timer');
  await page.locator('#durationToggle').click();
  const card=page.locator('article.card').first();
+ await card.locator('[data-collapse]').click();
  await card.locator('input[data-k="w"]').first().fill('25');
  await card.locator('input[data-k="r"]').first().fill('10');
  await card.locator('[data-check]').first().click();
@@ -137,6 +141,7 @@ test('customize exercises, sets, order, and preserve completed session after res
  await page.reload();
  await page.locator('[data-day="0"]').click();
  await expect(cards.nth(1).locator('h3').first()).toHaveText('Dumbbell chest press');
+ await cards.nth(1).locator('[data-collapse]').click();
  await cards.nth(1).locator('[data-use-weight]').click();
  await cards.nth(1).locator('input[data-k="r"]').first().fill('10');
  await cards.nth(1).locator('[data-check]').first().click();
@@ -152,11 +157,12 @@ test('customize exercises, sets, order, and preserve completed session after res
  await expect(cards.first().locator('h3').first()).toHaveText('Machine chest press');
 });
 
-test('compact mode, next exercise, target prefill and completion summary',async({page})=>{
+test('single expanded exercise, next exercise, target prefill and completion summary',async({page})=>{
  await page.goto('/');
  await page.locator('[data-day="0"]').click();
  const cards=page.locator('article.card'),first=cards.first(),second=cards.nth(1);
- await page.locator('#compactToggle').click();
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
+ await first.locator('[data-collapse]').click();
  await expect(first.locator('.exercise-body')).toBeVisible();
  await expect(second.locator('.exercise-body')).toBeHidden();
  await first.locator('input[data-k="w"]').first().fill('33');
@@ -175,12 +181,20 @@ test('compact mode, next exercise, target prefill and completion summary',async(
  await expect(page.locator('#notice')).toContainText('3/');
  await page.reload();
  await page.locator('[data-day="0"]').click();
- await expect(page.locator('#compactToggle')).toHaveText('Compact view: On');
- await expect(second.locator('.exercise-body')).toBeVisible();
- await page.locator('#compactToggle').click();
- await expect(first.locator('.exercise-body')).toBeVisible();
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
  await first.locator('[data-collapse]').click();
+ await expect(first.locator('.exercise-body')).toBeVisible();
+ await second.locator('[data-collapse]').click();
  await expect(first.locator('.exercise-body')).toBeHidden();
+ await expect(second.locator('.exercise-body')).toBeVisible();
+ await second.locator('[data-collapse]').click();
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
+ await first.locator('[data-collapse]').click();
+ await page.locator('#closeExercises').click();
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
+ await first.locator('[data-collapse]').click();
+ await page.locator('[data-day="1"]').click();
+ await expect(page.locator('.exercise-body:visible')).toHaveCount(0);
 });
 
 test('monthly calendar tracks saved sessions and navigates months',async({page})=>{
@@ -188,6 +202,7 @@ test('monthly calendar tracks saved sessions and navigates months',async({page})
  await page.locator('#date').fill('2026-12-15');
  await page.locator('[data-day="0"]').click();
  const card=page.locator('article.card').first();
+ await card.locator('[data-collapse]').click();
  await card.locator('[data-fill-target]').click();
  await card.locator('[data-check]').first().click();
  await page.locator('#save').click();
