@@ -151,3 +151,34 @@ test('customize exercises, sets, order, and preserve completed session after res
  await page.locator('[data-day="0"]').click();
  await expect(cards.first().locator('h3').first()).toHaveText('Machine chest press');
 });
+
+test('compact mode, next exercise, target prefill and completion summary',async({page})=>{
+ await page.goto('/');
+ await page.locator('[data-day="0"]').click();
+ const cards=page.locator('article.card'),first=cards.first(),second=cards.nth(1);
+ await page.locator('#compactToggle').click();
+ await expect(first.locator('.exercise-body')).toBeVisible();
+ await expect(second.locator('.exercise-body')).toBeHidden();
+ await first.locator('input[data-k="w"]').first().fill('33');
+ await first.locator('[data-fill-target]').click();
+ await expect(first.locator('input[data-k="w"]').first()).toHaveValue('33');
+ await expect(first.locator('input[data-k="r"]').first()).toHaveValue('8');
+ await expect(first.locator('button.done')).toHaveCount(0);
+ for(const b of await first.locator('[data-check]').all())await b.click();
+ await expect(first).toHaveClass(/complete-card/);
+ await expect(second).toHaveClass(/next-card/);
+ await page.locator('#nextExercise').click();
+ await expect(second.locator('.exercise-body')).toBeVisible();
+ await expect(first.locator('.exercise-body')).toBeHidden();
+ await page.locator('#save').click();
+ await expect(page.locator('#notice')).toContainText('Partial session saved');
+ await expect(page.locator('#notice')).toContainText('3/');
+ await page.reload();
+ await page.locator('[data-day="0"]').click();
+ await expect(page.locator('#compactToggle')).toHaveText('Compact view: On');
+ await expect(second.locator('.exercise-body')).toBeVisible();
+ await page.locator('#compactToggle').click();
+ await expect(first.locator('.exercise-body')).toBeVisible();
+ await first.locator('[data-collapse]').click();
+ await expect(first.locator('.exercise-body')).toBeHidden();
+});
